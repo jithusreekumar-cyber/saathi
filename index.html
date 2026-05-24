@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Saathi — Local Connect</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/umd/lucide.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:#f1f5f9;color:#1e293b;height:100vh;overflow:hidden}
+  .app{display:flex;flex-direction:column;height:100vh}
+  .header{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 16px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:#7c3aed}
+  .logo-icon{width:32px;height:32px;background:linear-gradient(135deg,#7c3aed,#ec4899);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px}
+  .main{flex:1;overflow-y:auto;padding:16px}
+  .bottom-nav{background:#fff;border-top:1px solid #e2e8f0;display:flex;position:sticky;bottom:0}
+  .nav-btn{flex:1;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:none;cursor:pointer;font-size:10px;color:#64748b;transition:color 0.2s}
+  .nav-btn.active{color:#7c3aed}
+  .nav-btn svg{width:20px;height:20px}
+  .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.07)}
+  .btn{padding:10px 20px;border-radius:8px;border:none;cursor:pointer;font-weight:600;font-size:14px;transition:all 0.2s}
+  .btn-primary{background:#7c3aed;color:#fff}
+  .btn-primary:hover{background:#6d28d9}
+  .btn-danger{background:#ef4444;color:#fff}
+  .btn-outline{background:#fff;color:#7c3aed;border:1.5px solid #7c3aed}
+  .btn-green{background:#10b981;color:#fff}
+  .badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600}
+  .badge-purple{background:#ede9fe;color:#7c3aed}
+  .badge-green{background:#d1fae5;color:#065f46}
+  .badge-red{background:#fee2e2;color:#991b1b}
+  .badge-yellow{background:#fef3c7;color:#92400e}
+  .badge-blue{background:#dbeafe;color:#1e40af}
+  .input{width:100%;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;outline:none;transition:border 0.2s}
+  .input:focus{border-color:#7c3aed}
+  .section-title{font-size:16px;font-weight:700;margin-bottom:12px;color:#1e293b}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat-card{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;border-radius:12px;padding:14px;text-align:center}
+  .stat-num{font-size:24px;font-weight:800}
+  .stat-label{font-size:11px;opacity:0.85;margin-top:2px}
+  .sos-btn{width:100%;padding:20px;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;border:none;border-radius:16px;font-size:20px;font-weight:800;cursor:pointer;box-shadow:0 4px 15px rgba(239,68,68,0.4);transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:10px}
+  .sos-btn:hover{transform:scale(1.02)}
+  .sos-btn.active{background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 4px 15px rgba(22,163,74,0.4)}
+  .volunteer-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid #f1f5f9}
+  .volunteer-item:last-child{border-bottom:none}
+  .avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#ec4899);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;flex-shrink:0}
+  .service-card{border:1.5px solid #e2e8f0;border-radius:10px;padding:12px;cursor:pointer;transition:all 0.2s}
+  .service-card:hover{border-color:#7c3aed;background:#faf5ff}
+  .survey-option{padding:12px;border:1.5px solid #e2e8f0;border-radius:8px;cursor:pointer;margin-bottom:8px;transition:all 0.2s}
+  .survey-option:hover,.survey-option.selected{border-color:#7c3aed;background:#faf5ff}
+  .progress-bar{height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,#7c3aed,#a855f7);border-radius:999px;transition:width 0.5s}
+  .auth-screen{min-height:100vh;background:linear-gradient(135deg,#7c3aed,#ec4899);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+  .auth-card{background:#fff;border-radius:20px;padding:28px;width:100%;max-width:400px}
+  .tag{font-size:11px;padding:2px 7px;border-radius:4px;font-weight:600;background:#ede9fe;color:#7c3aed}
+  .map-placeholder{background:linear-gradient(135deg,#dbeafe,#ede9fe);border-radius:12px;height:160px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#6d28d9;margin-bottom:12px}
+  .notif-dot{width:8px;height:8px;background:#ef4444;border-radius:50%;position:absolute;top:2px;right:2px}
+  .chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:500;background:#f1f5f9;color:#475569;cursor:pointer;transition:all 0.2s}
+  .chip.active{background:#ede9fe;color:#7c3aed}
+  .wallet-bar{background:linear-gradient(135deg,#7c3aed,#a855f7);border-radius:12px;padding:14px 16px;color:#fff;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+  .pulse{animation:pulse 2s infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .spin{animation:spin 1s linear infinite}
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:100;display:flex;align-items:flex-end;justify-content:center}
+  .modal{background:#fff;border-radius:20px 20px 0 0;padding:24px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto}
+  .chat-bubble{padding:10px 14px;border-radius:16px;max-width:80%;font-size:14px;line-height:1.5;margin-bottom:8px}
+  .chat-bubble.user{background:#7c3aed;color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+  .chat-bubble.ai{background:#f1f5f9;color:#1e293b;margin-right:auto;border-bottom-left-radius:4px}
+  .typing{display:flex;gap:4px;align-items:center;padding:10px 14px;background:#f1f5f9;border-radius:16px;border-bottom-left-radius:4px;width:fit-content;margin-bottom:8px}
+  .typing span{width:6px;height:6px;background:#94a3b8;border-radius:50%;animation:pulse 1.2s infinite}
+  .typing span:nth-child(2){animation-delay:0.2s}
+  .typing span:nth-child(3){animation-delay:0.4s}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback} = React;
+
+// ── Constants ──────────────────────────────────────────────────────────────
+const MOCK_USER = {
+  name:"Arjun Menon", phone:"+91 98765 43210", role:"volunteer",
+  location:"Alappuzha, Kerala", avatar:"AM", wallet:247.50,
+  badges:["First Responder","Survey Pro","Local Hero"]
+};
+
+const VOLUNTEERS = [
+  {id:1,name:"Priya Nair",role:"Medical",dist:"0.3 km",available:true,avatar:"PN",rating:4.9},
+  {id:2,name:"Ravi Kumar",role:"Rescue",dist:"0.7 km",available:true,avatar:"RK",rating:4.8},
+  {id:3,name:"Meera Pillai",role:"Counselor",dist:"1.1 km",available:false,avatar:"MP",rating:4.7},
+  {id:4,name:"Anand Thomas",role:"Transport",dist:"1.4 km",available:true,avatar:"AT",rating:4.6},
+];
+
+const SERVICES = [
+  {id:1,name:"QuickFix Plumbing",cat:"Plumbing",rating:4.8,reviews:124,price:"₹299/hr",verified:true},
+  {id:2,name:"BrightSpark Electric",cat:"Electrical",rating:4.7,reviews:89,price:"₹349/hr",verified:true},
+  {id:3,name:"GreenLeaf Cleaning",cat:"Cleaning",rating:4.9,reviews:201,price:"₹199/hr",verified:true},
+  {id:4,name:"SwiftCourier",cat:"Delivery",rating:4.6,reviews:67,price:"₹99/task",verified:false},
+];
+
+const SURVEYS = [
+  {id:1,title:"Ward 5 Road Condition Survey",org:"Municipal Corporation",reward:15,questions:5,type:"govt"},
+  {id:2,title:"Local Healthcare Access",org:"Health Dept",reward:20,questions:8,type:"govt"},
+  {id:3,title:"Shopping Preferences 2025",org:"MarketResearch Co.",reward:10,questions:6,type:"market"},
+];
+
+const FEED_ITEMS = [
+  {id:1,type:"sos",user:"Kavitha R.",time:"2 min ago",msg:"Elderly woman needs help near Mullackal Temple",urgent:true},
+  {id:2,type:"volunteer",user:"NGO Kerala Floods",time:"15 min ago",msg:"Seeking 10 volunteers for relief work this Saturday",urgent:false},
+  {id:3,type:"service",user:"Local Services",time:"1 hr ago",msg:"3 new verified plumbers added in your area",urgent:false},
+  {id:4,type:"survey",user:"Municipal Corp",time:"2 hr ago",msg:"New survey: Rate road conditions in Ward 5 — Earn ₹15",urgent:false},
+];
+
+// ── Auth Screen ────────────────────────────────────────────────────────────
+function AuthScreen({onLogin}){
+  const [phone,setPhone]=useState('');
+  const [otp,setOtp]=useState('');
+  const [step,setStep]=useState('phone');
+  const [loading,setLoading]=useState(false);
+
+  const sendOtp=()=>{
+    if(phone.length<10)return;
+    setLoading(true);
+    setTimeout(()=>{setLoading(false);setStep('otp');},1200);
+  };
+  const verify=()=>{
+    if(otp.length<4)return;
+    setLoading(true);
+    setTimeout(()=>{setLoading(false);onLogin();},1000);
+  };
+
+  return(
+    <div className="auth-screen">
+      <div style={{textAlign:'center',marginBottom:32,color:'#fff'}}>
+        <div style={{width:64,height:64,background:'rgba(255,255,255,0.2)',borderRadius:16,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 12px',fontSize:32}}>🪷</div>
+        <h1 style={{fontSize:28,fontWeight:800}}>Saathi</h1>
+        <p style={{opacity:0.85,marginTop:4}}>Local Connect — Your Community, Your Safety</p>
+      </div>
+      <div className="auth-card">
+        {step==='phone'?(
+          <>
+            <h2 style={{fontSize:18,fontWeight:700,marginBottom:4}}>Welcome!</h2>
+            <p style={{fontSize:13,color:'#64748b',marginBottom:20}}>Enter your mobile number to continue</p>
+            <div style={{display:'flex',gap:8,marginBottom:16}}>
+              <span className="input" style={{width:'auto',background:'#f8fafc',color:'#475569'}}>🇮🇳 +91</span>
+              <input className="input" placeholder="Mobile number" value={phone} onChange={e=>setPhone(e.target.value.replace(/\D/g,'').slice(0,10))} type="tel"/>
+            </div>
+            <button className="btn btn-primary" style={{width:'100%'}} onClick={sendOtp} disabled={loading||phone.length<10}>
+              {loading?'Sending...':'Send OTP'}
+            </button>
+          </>
+        ):(
+          <>
+            <h2 style={{fontSize:18,fontWeight:700,marginBottom:4}}>Verify OTP</h2>
+            <p style={{fontSize:13,color:'#64748b',marginBottom:20}}>Enter the 6-digit code sent to +91 {phone}</p>
+            <input className="input" placeholder="Enter OTP" value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,'').slice(0,6))} style={{marginBottom:16,letterSpacing:8,fontSize:20,textAlign:'center'}} type="tel"/>
+            <button className="btn btn-primary" style={{width:'100%'}} onClick={verify} disabled={loading||otp.length<4}>
+              {loading?'Verifying...':'Verify & Continue'}
+            </button>
+            <p style={{textAlign:'center',fontSize:12,color:'#64748b',marginTop:12,cursor:'pointer'}} onClick={()=>setStep('phone')}>← Change number</p>
+          </>
+        )}
+        <p style={{fontSize:11,color:'#94a3b8',textAlign:'center',marginTop:16}}>By continuing you agree to our Terms & Privacy Policy</p>
+      </div>
+    </div>
+  );
+}
+
+// ── Home Feed ──────────────────────────────────────────────────────────────
+function HomeFeed({user,onTabChange}){
+  const icons={sos:'🚨',volunteer:'🤝',service:'🔧',survey:'📋'};
+  const colors={sos:'#fee2e2',volunteer:'#d1fae5',service:'#dbeafe',survey:'#fef3c7'};
+  return(
+    <div>
+      <div className="wallet-bar">
+        <div>
+          <div style={{fontSize:12,opacity:0.85}}>Rewards Wallet</div>
+          <div style={{fontSize:22,fontWeight:800}}>₹{user.wallet.toFixed(2)}</div>
+        </div>
+        <div style={{textAlign:'right'}}>
+          <div style={{fontSize:12,opacity:0.85}}>Saathi Points</div>
+          <div style={{fontSize:18,fontWeight:700}}>1,240 pts</div>
+        </div>
+      </div>
+
+      <div className="grid2" style={{marginBottom:16}}>
+        <div className="stat-card"><div className="stat-num">3</div><div className="stat-label">Active Alerts</div></div>
+        <div className="stat-card" style={{background:'linear-gradient(135deg,#059669,#10b981)'}}><div className="stat-num">12</div><div className="stat-label">Volunteers Near</div></div>
+      </div>
+
+      <div style={{marginBottom:8,display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+        <div className="section-title" style={{margin:0}}>Live Feed</div>
+        <span style={{fontSize:12,color:'#7c3aed',fontWeight:600}}>See all →</span>
+      </div>
+      {FEED_ITEMS.map(item=>(
+        <div key={item.id} className="card" style={{borderLeft:`4px solid ${item.urgent?'#ef4444':'#e2e8f0'}`,padding:'12px 14px',cursor:'pointer'}}>
+          <div style={{display:'flex',gap:10,alignItems:'flex-start'}}>
+            <span style={{fontSize:20}}>{icons[item.type]}</span>
+            <div style={{flex:1}}>
+              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:2}}>
+                <span style={{fontWeight:600,fontSize:13}}>{item.user}</span>
+                <span style={{fontSize:11,color:'#94a3b8'}}>{item.time}</span>
+              </div>
+              <p style={{fontSize:13,color:'#475569'}}>{item.msg}</p>
+              {item.urgent&&<span className="badge badge-red" style={{marginTop:6}}>⚡ Urgent</span>}
+            </div>
+          </div>
+        </div>
+      ))}
+
+      <div className="section-title" style={{marginTop:8}}>Your Badges</div>
+      <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+        {user.badges.map(b=>(
+          <span key={b} style={{padding:'6px 12px',background:'#faf5ff',border:'1.5px solid #ede9fe',borderRadius:8,fontSize:12,fontWeight:600,color:'#7c3aed'}}>🏅 {b}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Rescue / SOS ───────────────────────────────────────────────────────────
+function RescueModule(){
+  const [sosActive,setSosActive]=useState(false);
+  const [countdown,setCountdown]=useState(5);
+  const [pending,setPending]=useState(false);
+  const [responders,setResponders]=useState([]);
+
+  const triggerSOS=()=>{
+    if(sosActive){setSosActive(false);setResponders([]);return;}
+    setPending(true);
+    let c=5;
+    const t=setInterval(()=>{
+      c--;setCountdown(c);
+      if(c===0){clearInterval(t);setPending(false);setSosActive(true);setResponders(VOLUNTEERS.filter(v=>v.available));setCountdown(5);}
+    },1000);
+  };
+
+  return(
+    <div>
+      <div className="map-placeholder">
+        <span style={{fontSize:32}}>🗺️</span>
+        <span style={{fontWeight:600}}>Live Map — Alappuzha</span>
+        <span style={{fontSize:12,opacity:0.7}}>12 volunteers active nearby</span>
+      </div>
+
+      <button className={`sos-btn ${sosActive?'active':''}`} onClick={triggerSOS}>
+        {pending?(
+          <><span className="pulse">⚠️</span> Sending in {countdown}s — tap to cancel</>
+        ):sosActive?(
+          <><span>✅</span> SOS Active — Help is Coming</>
+        ):(
+          <><span>🚨</span> EMERGENCY SOS</>
+        )}
+      </button>
+
+      {sosActive&&(
+        <div className="card" style={{marginTop:12,background:'#fef2f2',border:'1.5px solid #fca5a5'}}>
+          <div style={{fontWeight:700,color:'#991b1b',marginBottom:8}}>🚨 SOS Broadcast Active</div>
+          <p style={{fontSize:13,color:'#7f1d1d',marginBottom:12}}>Your location is being shared with nearby volunteers and emergency services.</p>
+          <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+            <button className="btn btn-outline" style={{flex:1}}>📞 Call 112</button>
+            <button className="btn btn-outline" style={{flex:1}}>💬 Chat</button>
+          </div>
+        </div>
+      )}
+
+      <div className="section-title" style={{marginTop:16}}>Nearby Volunteers</div>
+      {VOLUNTEERS.map(v=>(
+        <div key={v.id} className="volunteer-item">
+          <div className="avatar">{v.avatar}</div>
+          <div style={{flex:1}}>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+              <span style={{fontWeight:600,fontSize:14}}>{v.name}</span>
+              <span className={`badge ${v.available?'badge-green':'badge-red'}`}>{v.available?'Available':'Busy'}</span>
+            </div>
+            <div style={{display:'flex',gap:8,marginTop:4}}>
+              <span className="tag">{v.role}</span>
+              <span style={{fontSize:12,color:'#64748b'}}>📍 {v.dist}</span>
+              <span style={{fontSize:12,color:'#64748b'}}>⭐ {v.rating}</span>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── Volunteer ──────────────────────────────────────────────────────────────
+function VolunteerModule(){
+  const [filter,setFilter]=useState('all');
+  const tasks=[
+    {id:1,title:"Flood Relief Packing",org:"Kerala Floods NGO",date:"Sat 25 May",slots:5,cat:"disaster"},
+    {id:2,title:"Health Camp Assistant",org:"District Hospital",date:"Sun 26 May",slots:3,cat:"medical"},
+    {id:3,title:"Road Cleaning Drive",org:"Ward Committee",date:"Mon 27 May",slots:10,cat:"civic"},
+    {id:4,title:"Senior Citizen Care",org:"Helping Hands NGO",date:"Tue 28 May",slots:4,cat:"care"},
+  ];
+  const cats=['all','disaster','medical','civic','care'];
+  const filtered=filter==='all'?tasks:tasks.filter(t=>t.cat===filter);
+  return(
+    <div>
+      <div className="card" style={{background:'linear-gradient(135deg,#7c3aed,#a855f7)',color:'#fff',textAlign:'center'}}>
+        <div style={{fontSize:28,fontWeight:800}}>47 hrs</div>
+        <div style={{fontSize:13,opacity:0.9}}>Total volunteered this year</div>
+        <div style={{display:'flex',justifyContent:'center',gap:16,marginTop:12}}>
+          <div><div style={{fontWeight:700}}>12</div><div style={{fontSize:11,opacity:0.8}}>Tasks</div></div>
+          <div><div style={{fontWeight:700}}>3</div><div style={{fontSize:11,opacity:0.8}}>NGOs</div></div>
+          <div><div style={{fontWeight:700}}>4.9⭐</div><div style={{fontSize:11,opacity:0.8}}>Rating</div></div>
+        </div>
+      </div>
+
+      <div style={{display:'flex',gap:8,overflowX:'auto',padding:'4px 0',marginBottom:12,marginTop:12}}>
+        {cats.map(c=><span key={c} className={`chip ${filter===c?'active':''}`} onClick={()=>setFilter(c)}>{c.charAt(0).toUpperCase()+c.slice(1)}</span>)}
+      </div>
+
+      {filtered.map(t=>(
+        <div key={t.id} className="card">
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:8}}>
+            <div style={{fontWeight:700,fontSize:14,flex:1,marginRight:8}}>{t.title}</div>
+            <span className="badge badge-purple">{t.cat}</span>
+          </div>
+          <div style={{fontSize:13,color:'#64748b',marginBottom:4}}>🏢 {t.org}</div>
+          <div style={{fontSize:13,color:'#64748b',marginBottom:10}}>📅 {t.date} · {t.slots} slots left</div>
+          <button className="btn btn-primary" style={{width:'100%',padding:'8px'}}>Register →</button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── Services ───────────────────────────────────────────────────────────────
+function ServicesModule(){
+  const [search,setSearch]=useState('');
+  const [cat,setCat]=useState('all');
+  const cats=['all','Plumbing','Electrical','Cleaning','Delivery'];
+  const filtered=SERVICES.filter(s=>(cat==='all'||s.cat===cat)&&(s.name.toLowerCase().includes(search.toLowerCase())||s.cat.toLowerCase().includes(search.toLowerCase())));
+  return(
+    <div>
+      <input className="input" placeholder="🔍 Search services..." value={search} onChange={e=>setSearch(e.target.value)} style={{marginBottom:10}}/>
+      <div style={{display:'flex',gap:8,overflowX:'auto',padding:'4px 0',marginBottom:12}}>
+        {cats.map(c=><span key={c} className={`chip ${cat===c?'active':''}`} onClick={()=>setCat(c)}>{c}</span>)}
+      </div>
+      {filtered.map(s=>(
+        <div key={s.id} className="service-card" style={{marginBottom:10}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:6}}>
+            <div style={{fontWeight:700,fontSize:14}}>{s.name}</div>
+            {s.verified&&<span className="badge badge-green">✓ Verified</span>}
+          </div>
+          <div style={{display:'flex',gap:12,fontSize:13,color:'#64748b',marginBottom:8}}>
+            <span>📁 {s.cat}</span>
+            <span>⭐ {s.rating} ({s.reviews})</span>
+            <span style={{color:'#7c3aed',fontWeight:600}}>{s.price}</span>
+          </div>
+          <div style={{display:'flex',gap:8}}>
+            <button className="btn btn-primary" style={{flex:1,padding:'8px'}}>Book Now</button>
+            <button className="btn btn-outline" style={{flex:1,padding:'8px'}}>View Profile</button>
+          </div>
+        </div>
+      ))}
+      {filtered.length===0&&<p style={{textAlign:'center',color:'#94a3b8',padding:32}}>No services found</p>}
+    </div>
+  );
+}
+
+// ── Surveys ────────────────────────────────────────────────────────────────
+function SurveyModule(){
+  const [active,setActive]=useState(null);
+  const [step,setStep]=useState(0);
+  const [answers,setAnswers]=useState({});
+  const [done,setDone]=useState(false);
+
+  const questions=[
+    {q:"How would you rate road conditions in your area?",opts:["Excellent","Good","Average","Poor","Very Poor"]},
+    {q:"Are streetlights working properly?",opts:["Yes, all working","Mostly working","Half working","Mostly broken","None working"]},
+    {q:"How often do you face waterlogging?",opts:["Never","Rarely","Sometimes","Often","Always"]},
+    {q:"How satisfied are you with waste collection?",opts:["Very Satisfied","Satisfied","Neutral","Unsatisfied","Very Unsatisfied"]},
+    {q:"Would you recommend your ward as a good place to live?",opts:["Definitely Yes","Probably Yes","Not Sure","Probably No","Definitely No"]},
+  ];
+
+  if(active&&!done){
+    return(
+      <div>
+        <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:16}}>
+          <button className="btn btn-outline" style={{padding:'6px 12px'}} onClick={()=>{setActive(null);setStep(0);setAnswers({});}}>← Back</button>
+          <div style={{flex:1}}>
+            <div style={{fontWeight:700,fontSize:13,marginBottom:4}}>{active.title}</div>
+            <div className="progress-bar"><div className="progress-fill" style={{width:`${(step/questions.length)*100}%`}}/></div>
+          </div>
+          <span style={{fontSize:12,color:'#64748b'}}>{step}/{questions.length}</span>
+        </div>
+        <div className="card">
+          <p style={{fontWeight:600,fontSize:15,marginBottom:16}}>{questions[step].q}</p>
+          {questions[step].opts.map(o=>(
+            <div key={o} className={`survey-option ${answers[step]===o?'selected':''}`} onClick={()=>setAnswers({...answers,[step]:o})}>
+              <div style={{display:'flex',alignItems:'center',gap:10}}>
+                <div style={{width:16,height:16,border:`2px solid ${answers[step]===o?'#7c3aed':'#cbd5e1'}`,borderRadius:'50%',background:answers[step]===o?'#7c3aed':'transparent',flexShrink:0}}/>
+                <span style={{fontSize:14}}>{o}</span>
+              </div>
+            </div>
+          ))}
+          <div style={{display:'flex',gap:8,marginTop:8}}>
+            {step>0&&<button className="btn btn-outline" style={{flex:1}} onClick={()=>setStep(s=>s-1)}>← Back</button>}
+            <button className="btn btn-primary" style={{flex:2}} disabled={!answers[step]} onClick={()=>{if(step<questions.length-1)setStep(s=>s+1);else setDone(true);}}>
+              {step===questions.length-1?'Submit':'Next →'}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if(active&&done){
+    return(
+      <div style={{textAlign:'center',padding:32}}>
+        <div style={{fontSize:64,marginBottom:16}}>🎉</div>
+        <h2 style={{fontSize:20,fontWeight:800,marginBottom:8}}>Survey Complete!</h2>
+        <p style={{color:'#64748b',marginBottom:20}}>Thank you for your response</p>
+        <div className="card" style={{background:'#d1fae5',border:'1.5px solid #6ee7b7',display:'inline-block',padding:'16px 32px'}}>
+          <div style={{fontSize:28,fontWeight:800,color:'#065f46'}}>+₹{active.reward}</div>
+          <div style={{fontSize:13,color:'#064e3b'}}>Added to your wallet!</div>
+        </div>
+        <button className="btn btn-primary" style={{width:'100%',marginTop:20}} onClick={()=>{setActive(null);setStep(0);setAnswers({});setDone(false);}}>Back to Surveys</button>
+      </div>
+    );
+  }
+
+  return(
+    <div>
+      <div className="section-title">Available Surveys</div>
+      {SURVEYS.map(s=>(
+        <div key={s.id} className="card">
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:6}}>
+            <div style={{fontWeight:700,fontSize:14,flex:1,marginRight:8}}>{s.title}</div>
+            <span className={`badge ${s.type==='govt'?'badge-blue':'badge-yellow'}`}>{s.type==='govt'?'Govt':'Market'}</span>
+          </div>
+          <div style={{fontSize:13,color:'#64748b',marginBottom:10}}>🏢 {s.org} · {s.questions} questions</div>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+            <span style={{fontWeight:700,color:'#059669',fontSize:15}}>Earn ₹{s.reward}</span>
+            <button className="btn btn-primary" style={{padding:'8px 16px'}} onClick={()=>setActive(s)}>Start →</button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── AI Chat ────────────────────────────────────────────────────────────────
+function ChatModal({onClose}){
+  const [msgs,setMsgs]=useState([{role:'ai',text:'Hi! I\'m Saathi AI. I can help with emergencies, local services, or community info. How can I help?'}]);
+  const [input,setInput]=useState('');
+  const [loading,setLoading]=useState(false);
+  const bottomRef=useRef();
+
+  useEffect(()=>bottomRef.current?.scrollIntoView({behavior:'smooth'}),[msgs,loading]);
+
+  const send=async()=>{
+    if(!input.trim()||loading)return;
+    const userMsg=input.trim();
+    setInput('');
+    setMsgs(m=>[...m,{role:'user',text:userMsg}]);
+    setLoading(true);
+    try{
+      const res=await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          model:'claude-sonnet-4-20250514',
+          max_tokens:1000,
+          system:'You are Saathi AI, a helpful community assistant for Alappuzha, Kerala, India. You help with emergency response, local services, volunteer coordination, civic surveys, and community welfare. Be concise, warm, and helpful. Respond in the same language the user uses.',
+          messages:[...msgs.filter(m=>m.role!=='ai'||msgs.indexOf(m)>0).map(m=>({role:m.role==='ai'?'assistant':'user',content:m.text})),{role:'user',content:userMsg}]
+        })
+      });
+      const data=await res.json();
+      const reply=data.content?.[0]?.text||'Sorry, I could not process that.';
+      setMsgs(m=>[...m,{role:'ai',text:reply}]);
+    }catch{
+      setMsgs(m=>[...m,{role:'ai',text:'I\'m having trouble connecting. Please try again shortly.'}]);
+    }
+    setLoading(false);
+  };
+
+  return(
+    <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal" style={{borderRadius:'20px 20px 0 0',display:'flex',flexDirection:'column',height:'70vh'}}>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16,flexShrink:0}}>
+          <div style={{display:'flex',alignItems:'center',gap:10}}>
+            <div style={{width:36,height:36,background:'linear-gradient(135deg,#7c3aed,#ec4899)',borderRadius:10,display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontSize:18}}>🪷</div>
+            <div><div style={{fontWeight:700}}>Saathi AI</div><div style={{fontSize:12,color:'#10b981'}}>● Online</div></div>
+          </div>
+          <button onClick={onClose} style={{background:'none',border:'none',cursor:'pointer',fontSize:20,color:'#64748b'}}>✕</button>
+        </div>
+        <div style={{flex:1,overflowY:'auto',paddingBottom:8}}>
+          {msgs.map((m,i)=><div key={i} className={`chat-bubble ${m.role}`}>{m.text}</div>)}
+          {loading&&<div className="typing"><span/><span/><span/></div>}
+          <div ref={bottomRef}/>
+        </div>
+        <div style={{display:'flex',gap:8,marginTop:8,flexShrink:0}}>
+          <input className="input" placeholder="Ask anything..." value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==='Enter'&&send()} style={{flex:1}}/>
+          <button className="btn btn-primary" onClick={send} disabled={loading||!input.trim()} style={{padding:'10px 16px'}}>Send</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Main App ───────────────────────────────────────────────────────────────
+function App(){
+  const [authed,setAuthed]=useState(false);
+  const [tab,setTab]=useState('home');
+  const [showChat,setShowChat]=useState(false);
+
+  if(!authed)return<AuthScreen onLogin={()=>setAuthed(true)}/>;
+
+  const tabs=[
+    {id:'home',label:'Home',icon:'🏠'},
+    {id:'rescue',label:'Rescue',icon:'🚨'},
+    {id:'volunteer',label:'Volunteer',icon:'🤝'},
+    {id:'services',label:'Services',icon:'🔧'},
+    {id:'survey',label:'Survey',icon:'📋'},
+  ];
+
+  const content={
+    home:<HomeFeed user={MOCK_USER}/>,
+    rescue:<RescueModule/>,
+    volunteer:<VolunteerModule/>,
+    services:<ServicesModule/>,
+    survey:<SurveyModule/>,
+  };
+
+  return(
+    <div className="app">
+      <div className="header">
+        <div className="logo">
+          <div className="logo-icon">🪷</div>
+          <span>Saathi</span>
+          <span style={{fontSize:11,color:'#94a3b8',fontWeight:400,marginLeft:2}}>Local Connect</span>
+        </div>
+        <div style={{display:'flex',alignItems:'center',gap:10}}>
+          <button onClick={()=>setShowChat(true)} className="btn btn-primary" style={{padding:'6px 12px',fontSize:12,display:'flex',alignItems:'center',gap:6}}>
+            🤖 AI Help
+          </button>
+          <div className="avatar" style={{width:34,height:34,fontSize:12,cursor:'pointer'}}>{MOCK_USER.avatar}</div>
+        </div>
+      </div>
+
+      <main className="main">
+        {content[tab]}
+      </main>
+
+      <nav className="bottom-nav">
+        {tabs.map(t=>(
+          <button key={t.id} className={`nav-btn ${tab===t.id?'active':''}`} onClick={()=>setTab(t.id)}>
+            <span style={{fontSize:18}}>{t.icon}</span>
+            <span>{t.label}</span>
+          </button>
+        ))}
+      </nav>
+
+      {showChat&&<ChatModal onClose={()=>setShowChat(false)}/>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
